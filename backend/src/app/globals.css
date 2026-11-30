@@ -45,3 +45,18 @@ h2 {
   background: #123bff;
   color: #f7f4ee;
 }
+
+:focus-visible {
+  outline: 2px solid #123bff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}

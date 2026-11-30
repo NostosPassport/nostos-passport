@@ -1,0 +1,39 @@
+.frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+.box {
+  position: relative;
+  display: block;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+}
+
+.box > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The photo fills the stamp's empty photo window, covering the dashed placeholder the renderer draws without one. */
+.photo {
+  position: absolute;
+  z-index: 1;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  transform: rotate(-0.4deg);
+}
+
+.round {
+  border-radius: 3px;
+}
+
+.img {
+  object-fit: cover;
+  filter: saturate(0.88) contrast(0.97) sepia(0.06);
+}

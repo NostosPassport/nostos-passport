@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
-import { router, Stack } from "expo-router";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text as NativeText, TextInput, View } from "react-native";
+import { Stack } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { ScrollView, StyleSheet, Text as NativeText, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { errorText } from "@/api";
@@ -13,10 +13,17 @@ import { InlineError } from "@/components/ui/inline-error";
 import { ListGroup, ListRow } from "@/components/ui/list-row";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { SONG_ART_SIZE } from "@/features/stamps/song-row";
 import { songDraft } from "@/features/stamps/song-draft";
-import { colors, fonts, radius, screenPadding, size, space } from "@/theme";
+import { colors, fonts, maxFontSizeMultiplier, radius, screenPadding, size, space } from "@/theme";
+import { nav } from "@/lib/nav";
+import { Tappable } from "@/components/ui/tappable";
 
-/** Search songs (Apple's iTunes catalog, through Nostos) and pick one for the stamp. Metadata only: nothing plays. */
+/**
+ * Search songs (Apple's iTunes catalog, through Nostos) and pick one for the stamp. Metadata only: nothing plays.
+ * Openers only show this when no song is attached and offer their own Remove song, so there is no "No song" row
+ * here: Cancel leaves the stamp as it was (P-107).
+ */
 export default function SongPicker() {
   const insets = useSafeAreaInsets();
   const [input, setInput] = useState("");
@@ -28,10 +35,14 @@ export default function SongPicker() {
     return () => clearTimeout(t);
   }, [input]);
 
+  // The first pick wins: a fast second tap on another row can't swap the song while the sheet is closing (P-105).
+  const chosen = useRef(false);
   const choose = (r: SongResult) => {
+    if (chosen.current) return;
+    chosen.current = true;
     const song: Song = { title: r.title, artist: r.artist, artUrl: r.artUrl, sourceId: r.sourceId };
     songDraft.choose(song);
-    router.back();
+    nav.back();
   };
   const songs = search.data?.songs ?? [];
 
@@ -39,15 +50,15 @@ export default function SongPicker() {
     <View style={styles.root}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.topbar}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Cancel" style={styles.cancelTarget}>
+        <Tappable onPress={() => nav.back()} accessibilityRole="button" accessibilityLabel="Cancel" style={styles.cancelTarget}>
           <Kicker>CANCEL</Kicker>
-        </Pressable>
+        </Tappable>
       </View>
-      <NativeText style={styles.title}>Add a song</NativeText>
+      <NativeText style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={maxFontSizeMultiplier}>Add a song</NativeText>
       <Text variant="callout" color="textSecondary" style={styles.subtitle}>Attach a song to this memory.</Text>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
@@ -63,13 +74,17 @@ export default function SongPicker() {
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="search"
+            autoFocus
+            spellCheck={false}
+            clearButtonMode="while-editing"
+            selectionColor={colors.accent}
             style={styles.searchInput}
             accessibilityLabel="Song or artist"
           />
         </View>
 
         {query.length < 2 ? (
-          <Text variant="footnote" color="textSecondary">Start typing to search Apple Music.</Text>
+          <Text variant="callout" color="textSecondary">Start typing to search Apple Music.</Text>
         ) : search.isPending ? (
           <SkeletonRows count={4} />
         ) : search.isError ? (
@@ -91,17 +106,6 @@ export default function SongPicker() {
             ))}
           </ListGroup>
         )}
-        <Pressable
-          onPress={() => {
-            songDraft.choose(null);
-            router.back();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="No song"
-          style={styles.none}
-        >
-          <NativeText style={styles.noneText}>No song</NativeText>
-        </Pressable>
       </ScrollView>
     </View>
   );
@@ -119,15 +123,15 @@ function Art({ url }: { url: string | null }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  topbar: { height: 44, marginTop: 4, paddingHorizontal: screenPadding - 7, alignItems: "flex-end", justifyContent: "center" },
-  cancelTarget: { minWidth: 64, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { color: colors.textPrimary, fontFamily: fonts.serifRegular, fontSize: 50, lineHeight: 52, letterSpacing: -0.7, paddingHorizontal: screenPadding, marginTop: 8 },
-  subtitle: { paddingHorizontal: screenPadding, marginTop: 4, marginBottom: 18 },
+  // Same Cancel placement as the stamp composer: right-aligned on the screen gutter.
+  topbar: { height: size.hitTarget, marginTop: space.xxs, paddingHorizontal: screenPadding, alignItems: "flex-end", justifyContent: "center" },
+  cancelTarget: { minWidth: 64, height: size.hitTarget, alignItems: "flex-end", justifyContent: "center" },
+  // Display serif: line height above the font size so ascenders and descenders never clip (P-086).
+  title: { color: colors.textPrimary, fontFamily: fonts.serifRegular, fontSize: 50, lineHeight: 56, letterSpacing: -0.7, paddingHorizontal: screenPadding, marginTop: space.xs, paddingTop: 2 },
+  subtitle: { paddingHorizontal: screenPadding, marginTop: space.xxs, marginBottom: space.lg },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: screenPadding, gap: 12 },
+  content: { paddingHorizontal: screenPadding, gap: space.sm },
   searchField: { gap: 7 },
-  searchInput: { height: 44, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.hairline, color: colors.textPrimary, fontSize: 14, paddingHorizontal: 10, paddingVertical: 0 },
-  art: { width: size.avatarLarge - space.md, height: size.avatarLarge - space.md, borderRadius: radius.chip, backgroundColor: colors.elevated, alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  none: { minHeight: 48, alignItems: "center", justifyContent: "center" },
-  noneText: { color: colors.textPrimary, fontSize: 14, fontWeight: "500" },
+  searchInput: { minHeight: 50, borderBottomWidth: 1, borderBottomColor: colors.textPrimary, color: colors.textPrimary, fontSize: 17, paddingHorizontal: 0, paddingVertical: 0 },
+  art: { width: SONG_ART_SIZE, height: SONG_ART_SIZE, borderRadius: radius.chip, backgroundColor: colors.elevated, alignItems: "center", justifyContent: "center", overflow: "hidden" },
 });

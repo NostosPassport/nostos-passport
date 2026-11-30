@@ -134,6 +134,13 @@ model Photo {
   editedAt            DateTime? @map("edited_at") @db.Timestamptz(3)
   removedAt           DateTime? @map("removed_at") @db.Timestamptz(3)
   countable           Boolean   @default(true)
+  /// Off when the owner took the stamp out of the main passport; it still lives in the gallery and any collections.
+  inPassport          Boolean   @default(true) @map("in_passport")
+  /// Where the owner placed the stamp on its main passport page (fractions of the page, scale 1 = automatic size); null = automatic spot.
+  layoutX             Float?    @map("layout_x")
+  layoutY             Float?    @map("layout_y")
+  layoutScale         Float?    @map("layout_scale")
+  layoutRotation      Float?    @map("layout_rotation")
   user                User      @relation(fields: [userId], references: [id])
   venue               Venue     @relation(fields: [venueId], references: [id])
   photos              StampPhoto[]
@@ -176,6 +183,11 @@ model CollectionStamp {
   stampId      String     @map("stamp_id")
   position     Int
   addedAt      DateTime   @default(now()) @map("added_at") @db.Timestamptz(3)
+  /// Where the owner placed the stamp on its page in this collection; null = automatic spot.
+  x            Float?
+  y            Float?
+  scale        Float?
+  rotation     Float?
   collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
   stamp        Photo      @relation(fields: [stampId], references: [id], onDelete: Cascade)
 
@@ -223,4 +235,27 @@ model LoginAttempt {
   @@index([email, ip, createdAt])
   @@index([createdAt])
   @@map("login_attempt")
+}
+
+// Early-access beta waitlist for the public website. Not linked to app accounts: an email here is used only to
+// tell that person when the beta opens. `source` records which signup form was used.
+model WaitlistSignup {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("waitlist_signup")
+}
+
+// Per-IP attempts on the public waitlist form, kept only for rate limiting and pruned daily.
+model WaitlistAttempt {
+  id        String   @id @default(cuid())
+  ip        String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ip, createdAt])
+  @@index([createdAt])
+  @@map("waitlist_attempt")
 }

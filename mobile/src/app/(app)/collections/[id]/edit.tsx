@@ -5,10 +5,12 @@ import { Alert, StyleSheet, View } from "react-native";
 import { api } from "@/api";
 import { qk } from "@/api/keys";
 import { useCollection } from "@/api/queries";
-import { InlineError } from "@/components/ui/inline-error";
+import { ScreenState } from "@/components/ui/screen-state";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { CollectionEditor, type CollectionDraft } from "@/features/collections/CollectionEditor";
 import { colors, space } from "@/theme";
+import { nav } from "@/lib/nav";
+import { HeaderButton, headerTextButtons } from "@/components/ui/header-button";
 
 export default function EditCollectionScreen() {
   const { id: rawId } = useLocalSearchParams<{ id: string }>();
@@ -20,7 +22,7 @@ export default function EditCollectionScreen() {
     onSuccess: (result) => {
       queryClient.setQueryData(qk.collection(id), result);
       void queryClient.invalidateQueries({ queryKey: qk.collections });
-      router.back();
+      nav.back();
     },
   });
   const remove = useMutation({
@@ -28,30 +30,44 @@ export default function EditCollectionScreen() {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: qk.collection(id) });
       void queryClient.invalidateQueries({ queryKey: qk.collections });
-      router.replace("/collections");
+      // Pop the sheet and the deleted collection's passport together, back to the existing list, so the deleted
+      // collection is not left in the back stack (P-128).
+      router.dismissTo({ pathname: "/gallery", params: { tab: "collections" } });
     },
   });
 
   const confirmDelete = () => Alert.alert("Delete collection?", "The collection will be removed, but every stamp will stay in your master Passport.", [
     { text: "Cancel", style: "cancel" },
-    { text: "Delete", style: "destructive", onPress: () => remove.mutate() },
+    {
+      text: "Delete",
+      style: "destructive",
+      onPress: () => {
+        update.reset();
+        remove.mutate();
+      },
+    },
   ]);
 
   if (query.isPending) return <View style={styles.loading}><Stack.Screen options={{ title: "Edit collection" }} /><SkeletonRows count={5} /></View>;
-  if (query.isError || !query.data) return <View style={styles.loading}><Stack.Screen options={{ title: "Edit collection" }} /><InlineError message="Couldn't open this collection." onRetry={() => void query.refetch()} /></View>;
+  if (query.isError || !query.data) return <View style={styles.centered}><Stack.Screen options={{ title: "Edit collection" }} /><ScreenState kind="error" message="Couldn't open this collection." retrying={query.isFetching} onRetry={() => void query.refetch()} /></View>;
 
   const collection = query.data.collection;
   const initial: CollectionDraft = { name: collection.name, color: collection.color, stampIds: collection.stamps.map((stamp) => stamp.id) };
 
   return (
     <View style={styles.root}>
-      <Stack.Screen options={{ title: "Edit collection", presentation: "modal" }} />
+      <Stack.Screen options={{ title: "Edit collection", presentation: "modal", ...headerTextButtons({ left: <HeaderButton label="Cancel" onPress={() => nav.back()} /> }) }} />
       <CollectionEditor
         initial={initial}
-        submitLabel="Save changes"
+        submitLabel="Save"
         busy={update.isPending}
-        error={update.error ?? remove.error}
-        onSubmit={(draft) => update.mutate(draft)}
+        error={remove.error ?? update.error}
+        errorFallback={remove.error ? "Couldn't delete this collection. Try again." : "Couldn't save this collection. Try again."}
+        knownStamps={collection.stamps}
+        onSubmit={(draft) => {
+          remove.reset();
+          update.mutate(draft);
+        }}
         onDelete={confirmDelete}
         deleting={remove.isPending}
       />
@@ -62,4 +78,5 @@ export default function EditCollectionScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.transparent },
   loading: { flex: 1, backgroundColor: colors.transparent, padding: space.lg },
+  centered: { flex: 1, backgroundColor: colors.transparent, justifyContent: "center" },
 });

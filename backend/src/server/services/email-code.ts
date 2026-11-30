@@ -203,6 +203,17 @@ export async function sendAccountEmailChangedNotice(oldEmail: string, newEmail: 
   await deliverRaw(oldEmail, "Your Nostos email was changed", text, html, `nostos-email-changed/${randomUUID()}`);
 }
 
+/** Optional "you're on the list" note for the website beta waitlist. Callers gate it behind WAITLIST_CONFIRMATION_EMAIL. */
+export async function sendWaitlistConfirmation(email: string): Promise<void> {
+  const text =
+    "You're on the Nostos beta list. We'll email you once when the beta opens. " +
+    "We keep this address only to tell you about the beta. To be taken off the list, reply to this email or write to support.";
+  const html =
+    "<p>You're on the Nostos beta list. We'll email you once when the beta opens.</p>" +
+    "<p style=\"color:#5a5a55\">We keep this address only to tell you about the beta. To be taken off the list, reply to this email or write to support.</p>";
+  await deliverRaw(email, "You're on the Nostos beta list", text, html, `nostos-waitlist/${randomUUID()}`);
+}
+
 export async function pruneEmailChallenges(db: Db, now = new Date()): Promise<number> {
   const { count } = await db.emailChallenge.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - RETENTION_MS) } } });
   return count;

@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { locationStore, useLocationState } from "@/features/location/location-store";
 import { colors, fonts, screenPadding, space } from "@/theme";
+import { nav } from "@/lib/nav";
 
 export default function LocationPermission() {
   const insets = useSafeAreaInsets();
@@ -17,11 +17,11 @@ export default function LocationPermission() {
   const ask = async () => {
     setAsking(true);
     const result = await locationStore.request().finally(() => setAsking(false));
-    if (result === "granted") router.back();
+    if (result === "granted") nav.back();
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }]}>
+    <View style={[styles.root, { paddingBottom: insets.bottom + space.md }]}>
       <View style={styles.body}>
         <Text style={styles.title} accessibilityRole="header">
           {denied ? "Location is off" : "Verify where you've been"}
@@ -38,15 +38,15 @@ export default function LocationPermission() {
         ) : (
           <Button title="Use my location" onPress={() => void ask()} loading={asking} />
         )}
-        <Button title="Continue without location" variant="secondary" onPress={() => router.back()} />
+        <Button title="Continue without location" variant="secondary" onPress={() => nav.back()} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background, paddingHorizontal: screenPadding, justifyContent: "space-between" },
-  body: { gap: space.md, paddingTop: space.xl },
-  title: { color: colors.textPrimary, fontFamily: fonts.serifRegular, fontSize: 48, lineHeight: 50, letterSpacing: -1.1 },
+  root: { backgroundColor: colors.background, paddingHorizontal: screenPadding, paddingTop: space.xl, gap: space.xl },
+  body: { gap: space.md },
+  title: { color: colors.textPrimary, fontFamily: fonts.serifRegular, fontSize: 40, lineHeight: 44, letterSpacing: -0.9 },
   actions: { gap: space.sm },
 });
