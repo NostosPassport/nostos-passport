@@ -177,9 +177,7 @@
   padding: 18px 22px 18px 18px;
   border: 1px solid rgba(23, 23, 20, 0.16);
   border-radius: 18px;
-  background:
-    radial-gradient(circle at 0 50%, transparent 9px, #fbf9f4 10px) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 50%, transparent 9px, #fbf9f4 10px) right / 51% 100% no-repeat;
+  background: #fbf9f4;
   box-shadow: 0 14px 30px -18px rgba(60, 48, 30, 0.4);
   text-align: left;
 }
@@ -194,8 +192,8 @@
 
 .ticketStamp {
   flex: 0 0 auto;
-  width: 104px;
-  height: 104px;
+  width: 118px;
+  height: 118px;
   color: #123bff;
 }
 

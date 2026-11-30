@@ -53,7 +53,7 @@ export function BetaStamp({ pressed = true, date }: { pressed?: boolean; date?: 
         <path id={`${uid}-ring`} d="M100,100 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0" />
         <filter id={`${uid}-ink`} x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="speckle" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.85 1.32" result="speckle" />
           <feComposite in="SourceGraphic" in2="speckle" operator="in" />
         </filter>
       </defs>

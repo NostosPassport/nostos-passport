@@ -19,9 +19,9 @@ export function SiteNav({ current }: { current?: "home" | "beta" }) {
         <Logo />
       </Link>
       <nav className={styles.navLinks} aria-label="Main">
-        <a href="/#passport">The passport</a>
-        <a href="/#collections">Collections</a>
-        <a href="/#privacy">Privacy</a>
+        <Link href="/#passport">The passport</Link>
+        <Link href="/#collections">Collections</Link>
+        <Link href="/#privacy">Privacy</Link>
       </nav>
       {current === "beta" ? (
         <span className={styles.navTag}>iPhone · Private beta</span>

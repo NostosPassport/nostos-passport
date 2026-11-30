@@ -19,6 +19,7 @@ export default function PrivacyPage() {
         <li><b>Stamp content:</b> places you stamp, visit dates, verification status, photos, captions, ratings, song metadata, photo layout information, collection membership, and related timestamps. Uploaded photos are re-encoded and embedded metadata such as EXIF and camera GPS metadata is removed.</li>
         <li><b>Authentication and security information:</b> session information, hashed or keyed representations of authentication credentials, email codes, and collection-share links, limited IP-address data used for abuse prevention and rate limiting, and technical records needed to keep the service secure and reliable.</li>
         <li><b>Support communications:</b> if you contact us, we receive the information you choose to include in your message.</li>
+        <li><b>Beta waitlist:</b> if you join the waitlist on our website, we store your email address only to tell you about the beta, and you can ask us to remove it at any time by writing to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</li>
       </ul>
       <p>We do not collect payment information, advertising identifiers, or your contacts, and we do not use third-party advertising trackers.</p>
 
