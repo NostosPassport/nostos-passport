@@ -5,7 +5,8 @@ import { Source_Serif_4 } from "next/font/google";
 import { displayFont, monoFont } from "@/components/site/fonts";
 
 // Stamps use Source Serif 4 SemiBold (OFL), self-hosted by Next at build time: the same face Expo bundles (@expo-google-fonts/source-serif-4).
-const stampSerif = Source_Serif_4({ subsets: ["latin", "latin-ext", "cyrillic", "greek"], weight: "600", display: "swap", variable: "--font-stamp-serif" });
+// Not preloaded: stamps sit below the fold on most pages, and preloading all four subsets delayed the first paint on phones.
+const stampSerif = Source_Serif_4({ subsets: ["latin", "latin-ext", "cyrillic", "greek"], weight: "600", display: "swap", variable: "--font-stamp-serif", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_WEB_URL?.trim() || "https://nostospassport.com"),

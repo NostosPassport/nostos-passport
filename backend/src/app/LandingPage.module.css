@@ -206,8 +206,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Text is visible from the first frame (it is the largest paint); it only settles into place. */
   .heroCopy > * {
-    animation: rise 900ms var(--ease) both;
+    animation: lift 900ms var(--ease) both;
   }
 
   .heroCopy > :nth-child(2) {
@@ -925,6 +926,14 @@
     margin-top: 0;
   }
 
+  .gallery {
+    padding-bottom: 40px;
+  }
+
+  .stripWindow {
+    padding-bottom: 8px;
+  }
+
   .iphone .phone {
     order: 2;
   }
@@ -980,4 +989,22 @@
   .quietLink span {
     transition: none;
   }
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(14px);
+  }
+}
+
+/* Sections below the fold skip style, layout and paint until they near the viewport. Most of the page's
+   DOM is stamp artwork, so this keeps the first paint cheap on phones. */
+.anatomy,
+.gallery,
+.collections,
+.privacy,
+.iphone,
+.join {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }

@@ -267,8 +267,9 @@
     animation: open 360ms var(--ease) both;
   }
 
+  /* Text is visible from the first frame (it is the largest paint); it only settles into place. */
   .copy > * {
-    animation: rise 900ms var(--ease) both;
+    animation: lift 900ms var(--ease) both;
   }
 
   .copy > :nth-child(2) {
@@ -359,4 +360,16 @@
   .backLink {
     transition: none;
   }
+}
+
+@keyframes lift {
+  from {
+    transform: translateY(14px);
+  }
+}
+
+.gets,
+.faq {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
