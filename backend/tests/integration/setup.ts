@@ -4,6 +4,8 @@ import { prisma } from "@/lib/db";
 import { distanceMeters } from "@/lib/geo";
 
 const TABLES = [
+  "waitlist_signup",
+  "waitlist_attempt",
   "rate_event",
   "login_attempt",
   "collection_share",

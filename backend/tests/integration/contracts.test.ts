@@ -13,6 +13,9 @@ const MichelinPreviewResponse = z.object({
   proof: z.string().nullable(),
 }).strict();
 
+// Website-only route (the iOS app never calls it), so its contract lives here rather than in the shared copies.
+const WaitlistResponse = z.object({ ok: z.literal(true), message: z.string() }).strict();
+
 const REGISTRY = new Map<string, Contract>([
   ["POST /api/auth/login/start", C.EmailChallengeResponse],
   ["POST /api/auth/login", C.TokenResponse],
@@ -63,6 +66,7 @@ const REGISTRY = new Map<string, Contract>([
   ["GET /api/cron/maintenance", C.CronResponse],
   ["POST /api/cron/maintenance", C.CronResponse],
   ["GET /api/uploads/[...key]", "binary"],
+  ["POST /api/waitlist", WaitlistResponse],
 ]);
 
 function discoverRoutes(root: string) {

@@ -4,6 +4,7 @@ import { isAuthorizedCron } from "@/server/cron";
 import { pruneLoginAttempts } from "@/server/services/auth";
 import { pruneEmailChallenges } from "@/server/services/email-code";
 import { pruneRateEvents } from "@/server/rate-limit";
+import { pruneWaitlistAttempts } from "@/server/services/waitlist";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -15,6 +16,7 @@ async function handler(req: Request) {
     pruneLoginAttempts(prisma),
     pruneRateEvents(prisma),
     pruneEmailChallenges(prisma),
+    pruneWaitlistAttempts(prisma),
   ]);
   return NextResponse.json({ ok: true, prunedLoginAttempts, prunedRateEvents, ms: Date.now() - started });
 }
