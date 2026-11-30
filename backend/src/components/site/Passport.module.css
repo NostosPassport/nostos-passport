@@ -1,0 +1,370 @@
+/* ---------------------------------------------------------------------------------------------
+   Passport object. Sizes come from --book-w on the element or an ancestor.
+   Only transform and opacity ever animate.
+---------------------------------------------------------------------------------------------- */
+.book {
+  --book-w: 340px;
+  --navy: #1d2f63;
+  --navy-deep: #15244d;
+  --foil: #c9bc98;
+  --page: #f7f4ee;
+  position: relative;
+  width: var(--book-w);
+  aspect-ratio: 0.7;
+  transform-style: preserve-3d;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px 12px 12px 3px;
+  background:
+    linear-gradient(90deg, rgba(60, 48, 30, 0.12), rgba(60, 48, 30, 0) 9%),
+    url("/paper-grain.png") 0 0 / 180px 180px,
+    var(--page);
+  /* The stacked edge of the pages under the open leaf. */
+  box-shadow:
+    1px 1px 0 #e7e0d1,
+    2px 2px 0 #f5f1e8,
+    3px 3px 0 #e3dccc,
+    4px 4px 0 #f2eee4,
+    5px 5px 0 #ddd5c4,
+    0 30px 50px -26px rgba(48, 38, 22, 0.55),
+    0 8px 16px -10px rgba(48, 38, 22, 0.35);
+}
+
+.pageFrame {
+  position: absolute;
+  inset: 5.5% 6% 5% 8%;
+  border: 1px solid rgba(23, 23, 20, 0.14);
+  pointer-events: none;
+}
+
+.guilloche {
+  position: absolute;
+  left: 10%;
+  right: 8%;
+  top: 7.5%;
+  height: 5%;
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cg fill='none' stroke='%23123bff' stroke-opacity='.35' stroke-width='.6'%3E%3Cpath d='M0 12 C20 2 40 2 60 12 S100 22 120 12'/%3E%3Cpath d='M0 9 C20 -1 40 -1 60 9 S100 19 120 9'/%3E%3Cpath d='M0 15 C20 5 40 5 60 15 S100 25 120 15'/%3E%3Cpath d='M0 12 C20 22 40 22 60 12 S100 2 120 12'/%3E%3C/g%3E%3C/svg%3E") repeat-x center / auto 100%;
+}
+
+.folio {
+  position: absolute;
+  left: 11%;
+  bottom: 7%;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--book-w) * 0.05);
+  color: #6b6a63;
+}
+
+.slot {
+  position: absolute;
+  display: block;
+  filter: saturate(0.92);
+}
+
+.slot > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Three stamps laid out the way people actually stamp: a little crooked, never on a grid. */
+.slot1 {
+  left: 14%;
+  top: 13%;
+  width: 70%;
+  aspect-ratio: 320 / 184;
+  transform: rotate(-3.5deg);
+}
+
+.slot2 {
+  right: 10%;
+  top: 39%;
+  width: 36%;
+  aspect-ratio: 1;
+  transform: rotate(7deg);
+}
+
+.slot3 {
+  left: 12%;
+  bottom: 9.5%;
+  width: 64%;
+  aspect-ratio: 320 / 184;
+  transform: rotate(-1.5deg);
+}
+
+.slot3 + .folio {
+  z-index: 2;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.coverFront,
+.coverBack {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.coverFront {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 4px 13px 13px 4px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 6%, rgba(255, 255, 255, 0.05) 7.5%, rgba(0, 0, 0, 0) 10%),
+    url("/paper-grain.png") 0 0 / 120px 120px,
+    radial-gradient(120% 90% at 30% 20%, #23397a, var(--navy) 55%, var(--navy-deep));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 30px 50px -24px rgba(21, 36, 77, 0.65),
+    0 8px 18px -10px rgba(21, 36, 77, 0.5);
+}
+
+.coverRule {
+  position: absolute;
+  inset: 4.5% 5.5% 4.5% 9%;
+  border: 1px solid rgba(201, 188, 152, 0.55);
+  border-radius: 3px 9px 9px 3px;
+}
+
+.coverMark {
+  width: 30%;
+  aspect-ratio: 480 / 405;
+  margin-top: 30%;
+  margin-left: 4%;
+  background: var(--foil);
+  -webkit-mask: url("/nostos-mark.png") center / contain no-repeat;
+  mask: url("/nostos-mark.png") center / contain no-repeat;
+  opacity: 0.92;
+}
+
+.coverWord {
+  margin-top: 12%;
+  margin-left: 4%;
+  color: var(--foil);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--book-w) * 0.085);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.coverSub {
+  margin-top: 4%;
+  margin-left: 4%;
+  color: rgba(201, 188, 152, 0.8);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: calc(var(--book-w) * 0.032);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.coverChip {
+  position: absolute;
+  bottom: 10%;
+  left: calc(50% + 2%);
+  width: 12%;
+  aspect-ratio: 1.35;
+  transform: translateX(-50%);
+  border: 1px solid rgba(201, 188, 152, 0.7);
+  border-radius: 6px;
+}
+
+.coverChip::after {
+  content: "";
+  position: absolute;
+  inset: 22% 30%;
+  border: 1px solid rgba(201, 188, 152, 0.7);
+  border-radius: 50%;
+}
+
+.coverBack {
+  transform: rotateY(180deg);
+  overflow: hidden;
+  border-radius: 13px 4px 4px 13px;
+  background: url("/paper-grain.png") 0 0 / 180px 180px, #efe9dc;
+  box-shadow: 0 30px 50px -26px rgba(48, 38, 22, 0.45);
+}
+
+.endpaper {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23123bff' stroke-opacity='.16' stroke-width='.6'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='0' cy='0' r='28'/%3E%3Ccircle cx='60' cy='0' r='28'/%3E%3Ccircle cx='0' cy='60' r='28'/%3E%3Ccircle cx='60' cy='60' r='28'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 40px 40px;
+}
+
+.belongs,
+.belongsName,
+.belongsLine {
+  position: absolute;
+  left: 14%;
+  right: 12%;
+}
+
+.belongs {
+  bottom: 27%;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: calc(var(--book-w) * 0.033);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #4a4a45;
+}
+
+.belongsLine {
+  bottom: 17%;
+  height: 1px;
+  background: rgba(23, 23, 20, 0.35);
+}
+
+.belongsName {
+  bottom: 18.5%;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--book-w) * 0.075);
+  font-style: italic;
+  color: #123bff;
+}
+
+.tucked {
+  position: absolute;
+  z-index: 0;
+  top: -9%;
+  right: -16%;
+  width: 62%;
+  aspect-ratio: 1;
+  transform: rotate(11deg) translateZ(-1px);
+  filter: drop-shadow(0 10px 14px rgba(48, 38, 22, 0.18));
+}
+
+/* ---------- Hero: closed, a little crooked, lifts its cover when you reach for it. ---------- */
+.hero {
+  transform: rotate(-4deg);
+  perspective: 1800px;
+}
+
+.hero .page,
+.hero .cover {
+  z-index: 1;
+}
+
+.hero .cover {
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero:hover .cover {
+  transform: rotateY(-22deg);
+}
+
+/* ---------- Reader: one page on its navy board, no cover. ---------- */
+.reader .cover {
+  display: none;
+}
+
+.reader .page {
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 calc(var(--book-w) * 0.035) var(--navy),
+    0 0 0 calc(var(--book-w) * 0.04) var(--navy-deep),
+    0 24px 34px -18px rgba(30, 22, 10, 0.55);
+}
+
+/* ---------- Scene: the open spread. The spine sits at the centre of the stage. ---------- */
+.scene {
+  margin-left: 50%;
+  perspective: 2400px;
+}
+
+.scene .cover {
+  transform: rotateY(-180deg);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene {
+      animation: slideToSpine linear both;
+      animation-timeline: --passport-open;
+      animation-range: contain 0% contain 24%;
+    }
+
+    .scene .cover {
+      animation: openCover linear both;
+      animation-timeline: --passport-open;
+      animation-range: contain 2% contain 26%;
+    }
+
+    .scene .slot1,
+    .scene .slot2,
+    .scene .slot3 {
+      animation: pressStamp linear both;
+      animation-timeline: --passport-open;
+    }
+
+    .scene .slot1 {
+      --r: -3.5deg;
+      animation-range: contain 30% contain 38%;
+    }
+
+    .scene .slot2 {
+      --r: 7deg;
+      animation-range: contain 52% contain 60%;
+    }
+
+    .scene .slot3 {
+      --r: -1.5deg;
+      animation-range: contain 74% contain 82%;
+    }
+  }
+}
+
+@keyframes slideToSpine {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes openCover {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes pressStamp {
+  0% {
+    opacity: 0;
+    transform: translateY(-8%) scale(1.45) rotate(calc(var(--r) - 10deg));
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(0.96) rotate(var(--r));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .cover {
+    transition: none;
+  }
+
+  .hero:hover .cover {
+    transform: none;
+  }
+}
